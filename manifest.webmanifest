@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "JARVIS Personal Assistant",
+  "short_name": "JARVIS",
+  "description": "A personal assistant for tasks, reminders, and voice commands.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080c12",
+  "theme_color": "#080c12",
+  "icons": [
+    {
+      "src": "./icons/jarvis.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080c12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' http://127.0.0.1:11434; object-src 'none'; base-uri 'self'; frame-src 'none'" />
+    <title>JARVIS // Neural Interface</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/jarvis.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <strong>JARVIS</strong>
+            <small>COMMAND CENTER</small>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Primary navigation">
+          <button class="nav-item active" data-view="command">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><circle cx="12" cy="12" r="4"/></svg>
+            <span>Command</span>
+          </button>
+          <button class="nav-item" data-view="systems">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Systems</span>
+          </button>
+          <button class="nav-item" data-view="memory">
+            <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
+            <span>Memory</span>
+          </button>
+          <button class="nav-item" data-view="tasks">
+            <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>
+            <span>Tasks</span><small class="nav-badge" id="taskBadge">0</small>
+          </button>
+          <button class="nav-item" data-view="tasks">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/></svg>
+            <span>Planner</span>
+          </button>
+          <button class="nav-item" data-view="memory">
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
+            <span>Conversations</span><small class="nav-badge" id="memoryBadge">0</small>
+          </button>
+          <button class="nav-item" data-view="apps">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Apps</span>
+          </button>
+        </nav>
+
+        <button class="focus-button" id="focusButton">
+          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3m13 5h3a2 2 0 0 0 2-2v-3"/></svg>
+          <span>Focus mode</span>
+        </button>
+
+        <div class="system-status">
+          <div class="status-head">
+            <span>System status</span>
+            <span class="live-dot"></span>
+          </div>
+          <div class="status-row"><span>Core</span><strong>ONLINE</strong></div>
+          <div class="status-row"><span>Network</span><strong id="sidebarNetwork">ONLINE</strong></div>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div class="location">
+            <span class="eyebrow">ACTIVE SESSION</span>
+            <strong id="viewTitle">COMMAND CENTER</strong>
+          </div>
+          <div class="clock">
+            <span id="date">MON, 01 JAN</span>
+            <strong id="clock">00:00:00</strong>
+          </div>
+          <div class="top-actions">
+            <label class="top-search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+              <input id="dashboardSearch" type="search" placeholder="Search / command..." aria-label="Search or run a command" />
+            </label>
+            <button class="icon-button" id="themeButton" aria-label="Toggle interface glow">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+            </button>
+            <button class="avatar" aria-label="User profile">N</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="primary-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">INTELLIGENCE CORE</span>
+                <h1 id="greeting">Good evening, <em>Sir.</em></h1>
+              </div>
+              <div class="core-state">
+                <span class="pulse-ring"></span>
+                <div><strong>CORE ACTIVE</strong><small>Neural engine ready</small></div>
+              </div>
+            </div>
+
+            <div class="dashboard-stats" aria-label="Today at a glance">
+              <button class="stat-card" data-view="tasks">
+                <span class="stat-label">OPEN TASKS</span>
+                <strong id="openTaskMetric">00</strong>
+                <small id="taskSummary">0 total · 0 complete</small>
+                <span class="stat-meter"><i id="taskProgress"></i></span>
+              </button>
+              <button class="stat-card" data-view="tasks">
+                <span class="stat-label">UP NEXT</span>
+                <strong class="stat-value" id="nextReminderMetric">—</strong>
+                <small id="nextReminderDetail">No upcoming reminders</small>
+              </button>
+              <div class="stat-card session-stat">
+                <span class="stat-label">SESSION TIME</span>
+                <strong class="stat-value" id="sessionDuration">00:00</strong>
+                <small>Active in this tab</small>
+              </div>
+            </div>
+
+            <div class="hero-row">
+              <section class="core-overview">
+                <div class="section-label">CORE OVERVIEW</div>
+                <div class="core-module"><span class="module-icon core-icon">◎</span><span><strong>JARVIS Core</strong><small id="localAiModuleStatus">Local command engine</small></span><i></i></div>
+                <div class="core-module"><span class="module-icon memory-icon">▤</span><span><strong>Memory</strong><small id="memoryModuleDetail">Saved on device</small></span><i></i></div>
+                <div class="core-module"><span class="module-icon voice-icon">♫</span><span><strong>Voice</strong><small id="voiceModuleStatus">Checking support</small></span><i></i></div>
+                <div class="core-module"><span class="module-icon task-icon">✓</span><span><strong>Tasks</strong><small id="taskModuleDetail">0 open</small></span><i></i></div>
+                <div class="core-module"><span class="module-icon network-icon">⌁</span><span><strong>Network</strong><small id="networkModuleStatus">Checking</small></span><i></i></div>
+              </section>
+
+              <div class="orb-stage">
+                <div class="orbit orbit-a"></div>
+                <div class="orbit orbit-b"></div>
+                <div class="orbit orbit-c"></div>
+                <button class="core-orb" id="voiceButton" aria-label="Activate voice input">
+                  <div class="orb-grid"></div>
+                  <div class="orb-core"></div>
+                  <span class="orb-wordmark">JARVIS<small>AI CORE</small></span>
+                </button>
+                <span class="orb-caption" id="orbCaption">Tap to speak</span>
+                <small class="wake-status" id="wakeStatus">Microphone off</small>
+                <button class="wake-toggle" id="wakeToggle" aria-pressed="false" title="Enable browser speech recognition; turn off here to stop microphone listening.">
+                  <i></i><span>WAKE: OFF</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="suggestions">
+              <button data-prompt="Show my system overview">
+                <svg viewBox="0 0 24 24"><path d="M4 18V6M4 18h16M8 15l3-4 3 2 4-6"/></svg>
+                <span>System overview</span>
+              </button>
+              <button data-prompt="Create a reminder">
+                <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                <span>Set reminder</span>
+              </button>
+              <button data-prompt="Run a security scan">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Security scan</span>
+              </button>
+            </div>
+
+            <div class="operations-grid">
+              <section class="operation-card">
+                <div class="card-heading"><span>ACTIVE MODULES</span><span class="live-dot"></span></div>
+                <div class="module-grid">
+                  <div class="module-tile"><i class="tile-dot cyan"></i><span><strong>Command engine</strong><small>Local · Active</small></span></div>
+                  <div class="module-tile"><i class="tile-dot green"></i><span><strong>Task manager</strong><small>Browser storage</small></span></div>
+                  <div class="module-tile"><i class="tile-dot purple"></i><span><strong>Voice input</strong><small id="voiceTileStatus">Checking support</small></span></div>
+                  <div class="module-tile"><i class="tile-dot green"></i><span><strong>Reminders</strong><small>Local alerts</small></span></div>
+                </div>
+              </section>
+              <section class="operation-card">
+                <div class="card-heading"><span>MISSION TIMELINE</span><button class="text-action" data-view="tasks">TODAY ↗</button></div>
+                <div class="timeline-list" id="missionTimeline"></div>
+              </section>
+              <section class="operation-card quick-card">
+                <div class="card-heading"><span>QUICK COMMANDS</span></div>
+                <button class="quick-command" data-action="new-task"><span>＋</span>Start new task</button>
+                <button class="quick-command" data-action="new-reminder"><span>◷</span>Create reminder</button>
+                <button class="quick-command" data-action="voice"><span>♫</span>Start voice input</button>
+                <button class="quick-command" data-action="systems"><span>⌘</span>Run diagnostics</button>
+              </section>
+            </div>
+          </section>
+
+          <section class="module-view" id="systemsView" hidden>
+            <div class="module-heading">
+              <span class="eyebrow">LIVE DIAGNOSTICS</span>
+              <h1>Systems <em>monitor.</em></h1>
+              <p>Live details reported by this browser and device.</p>
+            </div>
+            <div class="diagnostic-grid">
+              <article class="diagnostic-card"><span>CONNECTION</span><strong id="connectionState">Checking…</strong><small id="connectionDetail">Browser network status</small></article>
+              <article class="diagnostic-card"><span>DEVICE CORES</span><strong id="coreCount">—</strong><small>Logical processors exposed to browser</small></article>
+              <article class="diagnostic-card"><span>DEVICE MEMORY</span><strong id="memoryValue">—</strong><small>Approximate device memory, if available</small></article>
+              <article class="diagnostic-card"><span>LOCAL TIMEZONE</span><strong id="timezoneValue">—</strong><small id="localeValue">Locale</small></article>
+              <article class="diagnostic-card"><span>APP STORAGE</span><strong id="storageValue">—</strong><small>Persistent browser storage</small></article>
+              <article class="diagnostic-card"><span>VOICE CONTROL</span><strong id="voiceState">—</strong><small>Speech recognition availability</small></article>
+              <article class="diagnostic-card ai-diagnostic">
+                <span>LOCAL AI · OLLAMA</span><strong id="ollamaState">Browser preview</strong>
+                <small id="ollamaDetail">Open the desktop build to use local models.</small>
+                <div class="ai-controls"><select id="localModel" aria-label="Local AI model" disabled><option>Desktop app required</option></select><button id="refreshModels" type="button">REFRESH</button></div>
+              </article>
+              <article class="diagnostic-card folder-diagnostic">
+                <span>FILE ACCESS</span><strong id="fileScopeStatus">Not selected</strong>
+                <small id="fileScopeDetail">JARVIS can only access a folder you choose.</small>
+                <button id="chooseFolder" type="button">CHOOSE FOLDER</button>
+              </article>
+            </div>
+          </section>
+
+          <section class="module-view" id="memoryView" hidden>
+            <div class="module-heading">
+              <span class="eyebrow">LOCAL ARCHIVE</span>
+              <h1>Memory <em>core.</em></h1>
+              <p>Saved on this device only. Nothing is sent to a server.</p>
+            </div>
+            <div class="memory-card">
+              <div class="card-heading"><span>Conversation history</span><button id="clearMemory">CLEAR HISTORY</button></div>
+              <div class="memory-list" id="memoryList"></div>
+            </div>
+            <div class="memory-card">
+              <div class="card-heading"><span>Storage status</span><span class="live-dot"></span></div>
+              <p class="module-note" id="memoryStatus">History and tasks are stored in this browser.</p>
+            </div>
+          </section>
+
+          <section class="module-view" id="tasksView" hidden>
+            <div class="module-heading">
+              <span class="eyebrow">PERSONAL ORGANIZER</span>
+              <h1>Tasks &amp; <em>reminders.</em></h1>
+              <p>Add tasks from here or tell JARVIS: “add task prepare presentation”.</p>
+            </div>
+            <form class="task-form" id="taskForm">
+              <input id="taskInput" type="text" maxlength="160" placeholder="What needs to get done?" aria-label="New task" />
+              <button type="submit">ADD TASK</button>
+            </form>
+            <div class="memory-card task-card">
+              <div class="card-heading"><span>Tasks</span><span class="count-badge" id="taskCount">0</span></div>
+              <div class="task-list" id="taskList"></div>
+            </div>
+            <div class="memory-card task-card">
+              <div class="card-heading"><span>Upcoming reminders</span><button id="enableNotifications">ENABLE ALERTS</button></div>
+              <div class="task-list" id="reminderList"></div>
+              <p class="module-note">Say “remind me to stretch in 10 minutes” to schedule one.</p>
+            </div>
+          </section>
+
+          <section class="module-view apps-view" id="appsView" hidden>
+            <div class="module-heading">
+              <span class="eyebrow">APP LAUNCHER</span>
+              <h1>Connected <em>apps.</em></h1>
+              <p>Launch approved Windows apps or open service websites. JARVIS does not sign in to web accounts.</p>
+            </div>
+            <div class="section-label app-section-label">APPROVED WINDOWS APPS</div>
+            <div class="app-launch-grid native-app-grid">
+              <button class="app-launch-card" data-native-app="notepad"><span class="app-icon">N</span><span><strong>Notepad</strong><small>Windows text editor</small></span><i>↗</i></button>
+              <button class="app-launch-card" data-native-app="calculator"><span class="app-icon">÷</span><span><strong>Calculator</strong><small>Windows calculator</small></span><i>↗</i></button>
+              <button class="app-launch-card" data-native-app="paint"><span class="app-icon">P</span><span><strong>Paint</strong><small>Windows drawing app</small></span><i>↗</i></button>
+              <button class="app-launch-card" data-native-app="file_explorer"><span class="app-icon">▰</span><span><strong>File Explorer</strong><small>Windows file manager</small></span><i>↗</i></button>
+              <button class="app-launch-card" data-native-app="windows_settings"><span class="app-icon">⚙</span><span><strong>Windows Settings</strong><small>Requires approval</small></span><i>↗</i></button>
+            </div>
+            <div class="section-label app-section-label">WEB APPS</div>
+            <div class="app-launch-grid">
+              <a class="app-launch-card" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">
+                <span class="app-icon google">G</span><span><strong>Google Calendar</strong><small>calendar.google.com</small></span><i>↗</i>
+              </a>
+              <a class="app-launch-card" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">
+                <span class="app-icon gmail">M</span><span><strong>Gmail</strong><small>mail.google.com</small></span><i>↗</i>
+              </a>
+              <a class="app-launch-card" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">
+                <span class="app-icon spotify">S</span><span><strong>Spotify</strong><small>open.spotify.com</small></span><i>↗</i>
+              </a>
+              <a class="app-launch-card" href="https://github.com/" target="_blank" rel="noopener noreferrer">
+                <span class="app-icon github">GH</span><span><strong>GitHub</strong><small>github.com</small></span><i>↗</i>
+              </a>
+              <a class="app-launch-card" href="https://outlook.live.com/mail/" target="_blank" rel="noopener noreferrer">
+                <span class="app-icon outlook">O</span><span><strong>Outlook</strong><small>outlook.live.com</small></span><i>↗</i>
+              </a>
+              <form class="home-assistant-card" id="homeAssistantForm">
+                <span class="app-icon home">⌂</span>
+                <label for="homeAssistantUrl"><strong>Home Assistant</strong><small>Your local instance address</small></label>
+                <input id="homeAssistantUrl" type="url" inputmode="url" placeholder="http://homeassistant.local:8123" aria-label="Home Assistant URL" />
+                <button type="submit" id="homeAssistantSave">SAVE ADDRESS</button>
+                <button type="button" class="home-open" id="homeAssistantOpen" disabled>OPEN ↗</button>
+                <small class="home-assistant-status" id="homeAssistantStatus">Address stays saved in this browser.</small>
+              </form>
+            </div>
+          </section>
+
+          <aside class="intel-panel">
+            <div class="intel-card environment">
+              <div class="card-heading">
+                <span>Environment</span>
+                <span class="live-dot"></span>
+              </div>
+              <div class="metric-main">
+                <strong id="networkMetric">—</strong>
+                <div><span id="networkLabel">NETWORK</span><small>Browser connection</small></div>
+              </div>
+              <div class="weather-line">
+                <span id="timezoneShort">LOCAL TIME</span><span id="batteryLabel">DEVICE STATUS</span>
+              </div>
+            </div>
+
+            <div class="intel-card activity">
+              <div class="card-heading">
+                <span>Live intelligence feed</span>
+                <button id="clearActivity" aria-label="Clear activity">CLEAR</button>
+              </div>
+              <div class="activity-list" id="activityList">
+                <div class="activity-item">
+                  <span class="activity-icon">✓</span>
+                  <div><strong>System scan complete</strong><small>All systems nominal · 2m ago</small></div>
+                </div>
+                <div class="activity-item">
+                  <span class="activity-icon">⌁</span>
+                  <div><strong>Network synchronized</strong><small>Secure channel established · 12m ago</small></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="intel-card resources">
+              <div class="card-heading"><span>Browser metrics</span></div>
+              <div class="resource">
+                <div><span>LOGICAL CORES</span><strong id="cpuValue">—</strong></div>
+                <small class="resource-note">Browser-reported device capability</small>
+              </div>
+              <div class="resource">
+                <div><span>DEVICE RAM</span><strong id="memoryResource">—</strong></div>
+                <small class="resource-note">Approximate browser-reported estimate</small>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="command-bar">
+          <button class="mic-inline" id="inlineMic" aria-label="Start voice input">
+            <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+          </button>
+          <input id="commandInput" type="text" autocomplete="off" placeholder="Try “add task…” or “remind me…”" aria-label="Command" />
+          <button class="send-button" id="sendButton" aria-label="Send command">
+            <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4ZM22 2 11 13"/></svg>
+          </button>
+        </footer>
+      </section>
+    </main>
+
+    <div class="response-toast" id="responseToast" role="status">
+      <span class="toast-mark"></span>
+      <p id="toastText"></p>
+      <a id="toastAction" hidden target="_blank" rel="noopener noreferrer">OPEN ↗</a>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
