@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080c12" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' http://127.0.0.1:11434; object-src 'none'; base-uri 'self'; frame-src 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.run https://cdn.jsdelivr.net https://accounts.google.com 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' http://127.0.0.1:11434 https://esm.run https://cdn.jsdelivr.net https://raw.githubusercontent.com https://huggingface.co https://*.huggingface.co https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com; object-src 'none'; base-uri 'self'; frame-src https://accounts.google.com" />
     <title>JARVIS // Neural Interface</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/jarvis.svg" type="image/svg+xml" />
@@ -208,9 +208,10 @@
               <article class="diagnostic-card"><span>APP STORAGE</span><strong id="storageValue">—</strong><small>Persistent browser storage</small></article>
               <article class="diagnostic-card"><span>VOICE CONTROL</span><strong id="voiceState">—</strong><small>Speech recognition availability</small></article>
               <article class="diagnostic-card ai-diagnostic">
-                <span>LOCAL AI · OLLAMA</span><strong id="ollamaState">Browser preview</strong>
-                <small id="ollamaDetail">Open the desktop build to use local models.</small>
-                <div class="ai-controls"><select id="localModel" aria-label="Local AI model" disabled><option>Desktop app required</option></select><button id="refreshModels" type="button">REFRESH</button></div>
+                <span>LOCAL AI · ON DEVICE</span><strong id="ollamaState">Checking support</strong>
+                <small id="ollamaDetail">The model runs on this device after its first download.</small>
+                <div class="ai-controls"><select id="localModel" aria-label="Local AI model" disabled><option>Checking device</option></select><button id="refreshModels" type="button">LOAD MODEL</button></div>
+                <progress id="aiProgress" max="1" value="0" hidden aria-label="AI model download progress"></progress>
               </article>
               <article class="diagnostic-card folder-diagnostic">
                 <span>FILE ACCESS</span><strong id="fileScopeStatus">Not selected</strong>
@@ -218,13 +219,19 @@
                 <button id="chooseFolder" type="button">CHOOSE FOLDER</button>
               </article>
             </div>
+            <form class="memory-card profile-card" id="profileForm">
+              <div class="card-heading"><span>Personalization</span><span class="count-badge">ON THIS DEVICE</span></div>
+              <label for="displayName">Call me</label>
+              <div class="profile-controls"><input id="displayName" type="text" maxlength="32" autocomplete="nickname" placeholder="Your name" /><button type="submit">SAVE</button></div>
+              <p class="module-note">Your display name and theme are stored on this phone.</p>
+            </form>
           </section>
 
           <section class="module-view" id="memoryView" hidden>
             <div class="module-heading">
               <span class="eyebrow">LOCAL ARCHIVE</span>
               <h1>Memory <em>core.</em></h1>
-              <p>Saved on this device only. Nothing is sent to a server.</p>
+              <p>Conversation history stays on this device. On-device AI runs locally; Google Calendar shares only the requests you authorize with Google.</p>
             </div>
             <div class="memory-card">
               <div class="card-heading"><span>Conversation history</span><button id="clearMemory">CLEAR HISTORY</button></div>
@@ -245,6 +252,20 @@
             <form class="task-form" id="taskForm">
               <input id="taskInput" type="text" maxlength="160" placeholder="What needs to get done?" aria-label="New task" />
               <button type="submit">ADD TASK</button>
+              <div class="task-options">
+                <select id="taskPriority" aria-label="Task priority">
+                  <option value="normal">Normal priority</option>
+                  <option value="high">High priority</option>
+                  <option value="low">Low priority</option>
+                </select>
+                <input id="taskDue" type="datetime-local" aria-label="Task due date" />
+                <select id="taskRecurrence" aria-label="Task recurrence">
+                  <option value="none">Does not repeat</option>
+                  <option value="daily">Repeats daily</option>
+                  <option value="weekly">Repeats weekly</option>
+                  <option value="monthly">Repeats monthly</option>
+                </select>
+              </div>
             </form>
             <div class="memory-card task-card">
               <div class="card-heading"><span>Tasks</span><span class="count-badge" id="taskCount">0</span></div>
@@ -252,8 +273,26 @@
             </div>
             <div class="memory-card task-card">
               <div class="card-heading"><span>Upcoming reminders</span><button id="enableNotifications">ENABLE ALERTS</button></div>
+              <form class="reminder-form" id="reminderForm">
+                <input id="reminderInput" type="text" maxlength="160" placeholder="What should I remind you?" aria-label="Reminder text" />
+                <input id="reminderDue" type="datetime-local" aria-label="Reminder date and time" required />
+                <button type="submit">SET REMINDER</button>
+              </form>
               <div class="task-list" id="reminderList"></div>
-              <p class="module-note">Say “remind me to stretch in 10 minutes” to schedule one.</p>
+              <p class="module-note">Set a time here or say “remind me to stretch in 10 minutes”. Alerts require this app to be open.</p>
+            </div>
+            <div class="memory-card task-card calendar-card">
+              <div class="card-heading"><span>Google Calendar</span><span class="count-badge" id="calendarState">NOT CONNECTED</span></div>
+              <p class="module-note">Read your upcoming events. Your Google access token stays in memory and is cleared when you close the app.</p>
+              <label for="googleClientId">Google OAuth client ID</label>
+              <input id="googleClientId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com" />
+              <div class="calendar-controls">
+                <button id="connectCalendar" type="button">CONNECT GOOGLE</button>
+                <button id="refreshCalendar" type="button" disabled>REFRESH</button>
+                <button id="disconnectCalendar" type="button" hidden>DISCONNECT</button>
+              </div>
+              <p class="module-note" id="calendarStatus">Create a Web application OAuth client and authorize this app’s HTTPS origin.</p>
+              <div class="calendar-events" id="calendarEvents"></div>
             </div>
           </section>
 
@@ -261,7 +300,7 @@
             <div class="module-heading">
               <span class="eyebrow">APP LAUNCHER</span>
               <h1>Connected <em>apps.</em></h1>
-              <p>Launch approved Windows apps or open service websites. JARVIS does not sign in to web accounts.</p>
+              <p>Open service websites on this phone. JARVIS does not sign in to web accounts from the launcher.</p>
             </div>
             <div class="section-label app-section-label">APPROVED WINDOWS APPS</div>
             <div class="app-launch-grid native-app-grid">

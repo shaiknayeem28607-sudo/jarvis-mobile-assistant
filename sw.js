@@ -1,9 +1,10 @@
-const CACHE_NAME = "jarvis-mobile-v1";
+const CACHE_NAME = "jarvis-mobile-v3";
 const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./mobile-ai.mjs",
   "./manifest.webmanifest",
   "./icons/jarvis.svg",
 ];
@@ -26,6 +27,17 @@ self.addEventListener("activate", (event) => {
     ),
   );
   self.clients.claim();
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      const appClient = clients.find((client) => client.url.startsWith(self.registration.scope));
+      if (appClient) return appClient.focus();
+      return self.clients.openWindow("./?view=tasks");
+    }),
+  );
 });
 
 self.addEventListener("fetch", (event) => {

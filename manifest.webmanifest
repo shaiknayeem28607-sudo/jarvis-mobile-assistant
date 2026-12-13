@@ -2,13 +2,27 @@
   "id": "./",
   "name": "JARVIS Personal Assistant",
   "short_name": "JARVIS",
-  "description": "A personal assistant for tasks, reminders, and voice commands.",
+  "description": "An Android assistant with on-device AI, tasks, reminders, and calendar access.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#080c12",
   "theme_color": "#080c12",
+  "shortcuts": [
+    {
+      "name": "Add a task",
+      "short_name": "New task",
+      "url": "./?action=add-task",
+      "icons": [{ "src": "./icons/jarvis.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Add a reminder",
+      "short_name": "Reminder",
+      "url": "./?action=add-reminder",
+      "icons": [{ "src": "./icons/jarvis.svg", "sizes": "any" }]
+    }
+  ],
   "icons": [
     {
       "src": "./icons/jarvis.svg",
